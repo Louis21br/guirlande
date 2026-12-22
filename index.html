@@ -204,6 +204,19 @@ details input{width:100%;min-height:48px;border-radius:10px;border:2px solid #55
 .toast:empty{opacity:0}
 </style>
 <div class="toast" id="toast" role="status"></div>
+
+<style>
+.splash{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:24px;background:radial-gradient(circle at 30% 25%,rgba(194,48,74,.45),transparent 40%),radial-gradient(circle at 75% 70%,rgba(47,143,78,.4),transparent 42%),radial-gradient(circle at 70% 20%,rgba(215,154,42,.35),transparent 35%),#120e10;text-align:center}
+.splash[hidden]{display:none}
+.splash .neon{font-size:clamp(56px,18vw,84px)}
+#splashBtn{width:min(100%,340px);min-height:72px;border-radius:40px;background:var(--green);color:#06140c;font-size:22px;font-weight:700;box-shadow:0 0 28px rgba(30,214,111,.55)}
+#splashSkip{color:var(--mute);font-size:16px;min-height:44px;padding:0 16px}
+</style>
+<div class="splash" id="splash">
+<div class="neon" id="splashName">Sapin</div>
+<button id="splashBtn">Toucher pour connecter</button>
+<button id="splashSkip">Continuer sans connecter</button>
+</div>
 <button class="gbar" id="gbar" data-go="gestion"><b>Gestion</b><span id="gcount">0 lumière connectée</span><i></i></button>
 
 <script>
@@ -305,24 +318,56 @@ const setConnected=on=>{
   $('scanState').textContent=on?'Guirlande connectée.':'Aucune guirlande connectée.';
   hub(on?(st.power?FX[st.fx]:'Prête'):'Non connectée');
 };
+let manualOff=false;
+const linkTo=async d=>{
+  if(dev!==d){dev=d;d.addEventListener('gattserverdisconnected',onLost)}
+  const s=await (await d.gatt.connect()).getPrimaryService(NUS);
+  const tx=await s.getCharacteristic(TX);
+  await tx.startNotifications();
+  tx.addEventListener('characteristicvaluechanged',e=>{const v=new TextDecoder().decode(e.target.value);log('← '+v);waiter&&waiter(v)});
+  rxC=await s.getCharacteristic(RX);count=0;setConnected(true);hideSplash();toast(st.name+' connecté');
+  if(view==='home'||view==='gestion')go('fx');
+};
+/* Reconnexion automatique si la liaison se coupe */
+const onLost=async()=>{
+  rxC=null;setConnected(false);
+  if(manualOff){manualOff=false;return}
+  for(let i=0;i<4&&!rxC;i++){
+    toast('Reconnexion…');await new Promise(r=>setTimeout(r,1500));
+    try{await linkTo(dev);return}catch(e){}
+  }
+};
 const connect=async()=>{
   if(!navigator.bluetooth){$('nobt').hidden=false;toast('Ouvre cette page dans Bluefy.');return}
   try{
-    $('scanState').textContent='Recherche de lumières en cours…';
-    dev=await navigator.bluetooth.requestDevice({filters:[{services:[NUS]},{namePrefix:'iSparkle'}],optionalServices:[NUS]});
-    dev.addEventListener('gattserverdisconnected',()=>{rxC=null;setConnected(false)});
-    const s=await (await dev.gatt.connect()).getPrimaryService(NUS);
-    const tx=await s.getCharacteristic(TX);
-    await tx.startNotifications();
-    tx.addEventListener('characteristicvaluechanged',e=>{const v=new TextDecoder().decode(e.target.value);log('← '+v);waiter&&waiter(v)});
-    rxC=await s.getCharacteristic(RX);count=0;setConnected(true);toast('Guirlande connectée');
-    if(view==='gestion')go('fx');
-  }catch(e){setConnected(false);$('scanState').textContent='Connexion impossible : '+e.message}
+    $('scanState').textContent='Recherche de lumières en cours…';$('splashBtn').textContent='Recherche…';
+    if(dev){try{await linkTo(dev);return}catch(e){}}
+    const d=await navigator.bluetooth.requestDevice({filters:[{services:[NUS]},{namePrefix:'iSparkle'}],optionalServices:[NUS]});
+    await linkTo(d);
+  }catch(e){setConnected(false);$('scanState').textContent='Connexion impossible : '+e.message;$('splashBtn').textContent='Réessayer'}
 };
+/* Connexion silencieuse à la guirlande déjà autorisée, si le navigateur le permet */
+const autoConnect=async()=>{
+  try{
+    if(!navigator.bluetooth?.getDevices)return false;
+    const list=await navigator.bluetooth.getDevices();
+    const d=list.find(x=>/isparkle/i.test(x.name||''))||list[0];
+    if(!d)return false;
+    await linkTo(d);return true;
+  }catch(e){return false}
+};
+
+/* Plein écran (si le navigateur l'accepte) */
+const fullscreen=()=>{const el=document.documentElement;try{(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el)?.catch?.(()=>{})}catch(e){}};
+
+/* Écran d'ouverture : un seul toucher pour connecter */
+const hideSplash=()=>$('splash').hidden=true;
+$('splashBtn').onclick=()=>{fullscreen();connect()};
+$('splashSkip').onclick=()=>{fullscreen();hideSplash()};
 
 /* Contrôles */
 $('connect').onclick=connect;
-$('disconnect').onclick=()=>{try{dev?.gatt?.disconnect()}catch(e){}};
+$('disconnect').onclick=()=>{manualOff=true;try{dev?.gatt?.disconnect()}catch(e){}};
 $('tPower').onclick=()=>{st.power=!st.power;save();render();st.power?apply():off()};
 const pick=w=>{if(st.white===w&&st.multi===!w)return;st.white=w;st.multi=!w;save();render();if(st.power)apply()};
 $('tWhite').onclick=()=>pick(true);
@@ -347,6 +392,8 @@ $('tClear').onclick=()=>{run(['SP200000000','SP400000000']);$('timer').hidden=tr
 
 if(!navigator.bluetooth)$('nobt').hidden=false;
 render();go('home');
+$('splashName').textContent=st.name;
+autoConnect();
 }
 </script>
 </body>
