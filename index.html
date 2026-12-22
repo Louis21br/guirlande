@@ -11,7 +11,7 @@
 <style>
 :root{color-scheme:dark;--bg:#141012;--bar:#0c0a0b;--ink:#fff;--mute:#b8aeb3;--green:#1ed66f;--pink:#e8508e;--gold:#f2c14e;--seg:#3a3035;--line:#9d9298}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%;overflow-x:hidden;width:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Roboto,system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:8px}
@@ -21,7 +21,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <body>
 <style>
 .bokeh{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
-.bokeh i{position:absolute;border-radius:50%;filter:blur(18px);opacity:.42}
+.bokeh i{position:absolute;border-radius:50%;filter:blur(18px);opacity:.42;animation:drift var(--d) ease-in-out infinite alternate;will-change:transform}
+@keyframes drift{0%{transform:translate(0,0)}50%{transform:translate(var(--x),var(--y))}100%{transform:translate(calc(var(--x)*-.6),calc(var(--y)*.8))}}
 header{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:56px 1fr 56px;align-items:center;height:calc(68px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:rgba(12,10,11,.92);border-bottom:2px solid #eee}
 header h1{margin:0;text-align:center;font-size:28px;font-weight:700}
 .burger{width:56px;height:56px;display:grid;place-items:center}
@@ -105,8 +106,10 @@ Gestion</button>
 </div>
 
 <style>
-.wheelbox{position:relative;width:min(100%,420px);aspect-ratio:1;margin:26px auto 8px}
-#wheel{width:100%;height:100%;transition:transform .45s cubic-bezier(.3,.8,.3,1)}
+.wheelbox{position:relative;width:min(100%,420px);aspect-ratio:1;margin:26px auto 8px;overflow:hidden;border-radius:50%;touch-action:none}
+#wheel{display:block;width:100%;height:100%;transition:transform .45s cubic-bezier(.3,.8,.3,1);touch-action:none}
+#wheel.drag{transition:none}
+.hub,.ptr{pointer-events:none}
 #wheel path{fill:var(--seg);stroke:var(--line);stroke-width:2;cursor:pointer}
 #wheel text{fill:#fff;font:500 11px Roboto,sans-serif;pointer-events:none}
 #wheel text.sel{fill:var(--pink);font-weight:700}
@@ -227,7 +230,7 @@ const pad=(n,w)=>String(n).padStart(w,'0');
 
 /* Bulles de fond */
 const cols=['#c2304a','#2f8f4e','#d79a2a','#7a2a8f','#3b5bc2','#b8325f','#555'];
-$('bokeh').innerHTML=Array.from({length:16},(_,i)=>{const s=90+((i*53)%140);return `<i style="width:${s}px;height:${s}px;left:${(i*37)%100}%;top:${(i*61)%100}%;background:${cols[i%cols.length]};margin:-${s/2}px"></i>`}).join('');
+$('bokeh').innerHTML=Array.from({length:16},(_,i)=>{const s=90+((i*53)%140);return `<i style="width:${s}px;height:${s}px;left:${(i*37)%100}%;top:${(i*61)%100}%;background:${cols[i%cols.length]};margin:-${s/2}px;--d:${18+(i*7)%17}s;--x:${((i*29)%80)-40}px;--y:${((i*43)%90)-45}px;animation-delay:-${(i*3)%11}s"></i>`}).join('');
 
 /* État mémorisé */
 let st={power:false,white:false,multi:true,fx:0,bright:10,name:'Sapin'};
@@ -255,11 +258,37 @@ $('wheel').innerHTML=FX.map((n,i)=>{
   return `<path data-i="${i}" d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z"/>`+
   `<text id="lb${i}" text-anchor="middle" transform="translate(${tx} ${ty}) rotate(${i*A})">${lines.map((l,k)=>`<tspan x="0" dy="${k?13:(lines.length>1?-3:4)}" ${lines.length===1?'style="font-size:15px"':''}>${l}</tspan>`).join('')}</text>`;
 }).join('');
-$('wheel').addEventListener('click',e=>{const i=e.target.dataset?.i;if(i==null)return;st.fx=+i;save();render();if(st.power)apply();else{st.power=true;render();apply()}});
+/* Roue : glisser avec le doigt, ou toucher un effet */
+let rot=-st.fx*A,drag=null;
+const W$=$('wheel');
+const ang=e=>{const r=W$.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+const idxOf=x=>(((-Math.round(x/A))%N)+N)%N;
+const setRot=(x,anim)=>{rot=x;W$.classList.toggle('drag',!anim);W$.style.transform=`rotate(${x}deg)`;FX.forEach((_,i)=>$('lb'+i).classList.toggle('sel',i===idxOf(x)))};
+const choose=i=>{
+  let target=-i*A;while(target-rot>180)target-=360;while(target-rot<-180)target+=360;
+  setRot(target,true);
+  if(st.fx===i&&st.power)return;
+  st.fx=i;save();
+  if(!st.power){st.power=true;render()}
+  apply();
+};
+W$.addEventListener('pointerdown',e=>{drag={a0:ang(e),r0:rot,moved:false,seg:e.target.dataset?.i};try{W$.setPointerCapture(e.pointerId)}catch(_){};W$.classList.add('drag')});
+W$.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  let d=ang(e)-drag.a0;while(d>180)d-=360;while(d<-180)d+=360;
+  if(Math.abs(d)>3)drag.moved=true;
+  if(drag.moved){setRot(drag.r0+d,false)}
+  drag.a0p=d;
+});
+const end=e=>{
+  if(!drag)return;const g=drag;drag=null;
+  if(!g.moved){if(g.seg!=null)choose(+g.seg);else setRot(rot,true);return}
+  choose(idxOf(rot));
+};
+W$.addEventListener('pointerup',end);W$.addEventListener('pointercancel',end);
 
 const render=()=>{
-  $('wheel').style.transform=`rotate(${-st.fx*A}deg)`;
-  FX.forEach((_,i)=>$('lb'+i).classList.toggle('sel',i===st.fx));
+  if(!drag)setRot(rot,true);
   [['tPower','power'],['tWhite','white'],['tMulti','multi']].forEach(([id,k])=>{$(id).classList.toggle('on',st[k]);$(id).setAttribute('aria-pressed',st[k])});
   $('bright').value=st.bright;$('brightVal').textContent=st.bright*10+' %';
   $('devName').value=st.name;
