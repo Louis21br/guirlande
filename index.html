@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#141012">
+<title>Guirlande du sapin</title>
+<meta name="claude:search" content="Télécommande Bluetooth pour une guirlande de Noël iSparkle, à ouvrir dans Bluefy sur iPhone. Interrupteur marche/arrêt, choix blanc ou multicolore, roue de huit effets (fixe, clignotant, strobing, slo go, combinaisons), minuterie et variateur d'intensité. Fond sombre avec des bulles de lumière floues, néons et barre verte de gestion en bas.">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141012;--bar:#0c0a0b;--ink:#fff;--mute:#b8aeb3;--green:#1ed66f;--pink:#e8508e;--gold:#f2c14e;--seg:#3a3035;--line:#9d9298}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Roboto,system-ui,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bokeh{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
+.bokeh i{position:absolute;border-radius:50%;filter:blur(18px);opacity:.42}
+header{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:56px 1fr 56px;align-items:center;height:calc(68px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:rgba(12,10,11,.92);border-bottom:2px solid #eee}
+header h1{margin:0;text-align:center;font-size:28px;font-weight:700}
+.burger{width:56px;height:56px;display:grid;place-items:center}
+.burger span,.burger span::before,.burger span::after{display:block;width:30px;height:2px;background:#fff;position:relative}
+.burger span::before,.burger span::after{content:"";position:absolute;left:0}.burger span::before{top:-11px}.burger span::after{top:11px}
+.back{width:56px;height:56px;font-size:34px;font-weight:300;visibility:hidden}
+.neon{font-size:30px;font-weight:700;font-style:italic;color:#fff36a;text-shadow:0 0 6px #ffe500,0 0 16px #ffc800;letter-spacing:.5px}
+main{max-width:520px;margin:0 auto;padding:18px 16px calc(96px + env(safe-area-inset-bottom))}
+.view[hidden]{display:none!important}
+</style>
+<div class="bokeh" id="bokeh" aria-hidden="true"></div>
+
+<header>
+<button class="burger" id="burger" aria-label="Menu"><span></span></button>
+<h1 id="title"><span class="neon">Sapin</span></h1>
+<button class="back" id="back" aria-label="Retour">‹</button>
+</header>
+
+<style>
+.menu{position:fixed;inset:0;z-index:20;display:flex}
+.menu[hidden]{display:none}
+.menu nav{width:80%;max-width:340px;background:#4f454b;padding:calc(40px + env(safe-area-inset-top)) 32px;display:flex;flex-direction:column;gap:6px}
+.menu nav button{text-align:left;font-size:24px;padding:12px 0}
+.menu .shade{flex:1;background:rgba(0,0,0,.45)}
+</style>
+<div class="menu" id="menu" hidden>
+<nav>
+<button data-go="home">Accueil</button>
+<button data-go="fx">Fonctions</button>
+<button data-go="gestion">Gestion</button>
+<button data-go="aide">Aide</button>
+</nav>
+<div class="shade" id="shade"></div>
+</div>
+
+<main>
+<style>
+.tiles{display:grid;gap:22px;margin-top:22px}
+.tile{display:flex;align-items:center;gap:22px;min-height:130px;padding:0 28px;border-radius:14px;background:linear-gradient(140deg,#1a1316,#050405 60%);box-shadow:0 2px 14px rgba(0,0,0,.5);font-size:34px;text-align:left}
+.tile svg{width:74px;height:74px;flex:none}
+.small{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.small .tile{min-height:96px;font-size:22px;justify-content:center;padding:0 12px;text-align:center}
+.warn{background:rgba(214,49,43,.18);border-left:4px solid #d6312b;padding:12px 14px;border-radius:8px;margin:0 0 6px;font-size:15px}
+</style>
+<section class="view" id="v-home">
+<div class="warn" id="nobt" hidden>Ce navigateur n'a pas accès au Bluetooth. Ouvre cette page dans l'app <b>Bluefy</b>.</div>
+<div class="tiles">
+<button class="tile" data-go="fx">
+<svg viewBox="0 0 60 60" fill="none" stroke="#ffb21e" stroke-width="2.5" style="filter:drop-shadow(0 0 6px #ff9d00)"><g id="fl"><circle cx="10" cy="10" r="4"/><circle cx="10" cy="10" r="7.5" stroke-dasharray="3 2.2"/></g><use href="#fl" x="20"/><use href="#fl" x="40"/><use href="#fl" y="20"/><use href="#fl" x="20" y="20"/><use href="#fl" x="40" y="20"/><use href="#fl" y="40"/><use href="#fl" x="20" y="40"/><use href="#fl" x="40" y="40"/></svg>
+Fonctions</button>
+<button class="tile" data-go="gestion">
+<svg viewBox="0 0 60 60" fill="none" stroke="#2bf08a" stroke-width="3" style="filter:drop-shadow(0 0 6px #1ed66f)"><path d="M30 6 46 30H38L50 48H10L22 30H14Z"/><path d="M30 48v7"/></svg>
+Gestion</button>
+<div class="small">
+<button class="tile" data-go="aide">Aide</button>
+<button class="tile" id="quickOff">Tout éteindre</button>
+</div>
+</div>
+</section>
+
+<style>
+.toggles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.tg{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;font-size:clamp(20px,6vw,30px)}
+.pill{width:min(100%,128px);height:58px;border:4px solid #ddd;border-radius:30px;background:#2e2a2c;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px}
+.pill b{width:38px;height:38px;border-radius:50%;background:#9a9698;position:relative}
+.pill b::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:rgba(0,0,0,.25)}
+.tg.on .pill.w b{background:var(--gold)}
+.tg.on .pill.m b:nth-child(1){background:#e5484d}.tg.on .pill.m b:nth-child(2){background:#3c9cf5}
+.pill.p{justify-content:flex-start;padding:0;overflow:hidden}
+.pill.p b{width:50%;height:100%;border-radius:0;background:#444}
+.pill.p b::after{display:none}
+.tg.on .pill.p b{background:#e9e9e9}
+.tg.on .pill.p b::before{content:"✓";position:absolute;inset:6px;display:grid;place-items:center;border-radius:50%;background:var(--green);color:#fff;font-size:22px;font-weight:700}
+.tg:not(.on) .pill.p{justify-content:flex-end}
+</style>
+<section class="view" id="v-fx" hidden>
+<div class="toggles">
+<button class="tg" id="tPower" aria-pressed="false"><span class="pill p"><b></b></span>on / off</button>
+<button class="tg" id="tWhite" aria-pressed="false"><span class="pill w"><b></b><b></b></span>Blanc</button>
+<button class="tg" id="tMulti" aria-pressed="false"><span class="pill m"><b></b><b></b></span>Multicolore</button>
+</div>
+
+<style>
+.wheelbox{position:relative;width:min(100%,420px);aspect-ratio:1;margin:26px auto 8px}
+#wheel{width:100%;height:100%;transition:transform .45s cubic-bezier(.3,.8,.3,1)}
+#wheel path{fill:var(--seg);stroke:var(--line);stroke-width:2;cursor:pointer}
+#wheel text{fill:#fff;font:500 11px Roboto,sans-serif;pointer-events:none}
+#wheel text.sel{fill:var(--pink);font-weight:700}
+.hub{position:absolute;inset:27.5%;border-radius:50%;background:#2c2327;border:4px solid #b9b2b5;display:grid;place-items:center;text-align:center;font-size:14px;color:var(--mute);padding:10px}
+.ptr{position:absolute;left:50%;top:23.5%;width:0;height:0;margin-left:-14px;border:14px solid transparent;border-bottom:16px solid #b9b2b5;border-top:0}
+</style>
+<div class="wheelbox">
+<svg id="wheel" viewBox="-200 -200 400 400" role="group" aria-label="Effets"></svg>
+<div class="ptr"></div>
+<div class="hub" id="hub">Non connectée</div>
+</div>
+
+<style>
+.row{display:flex;align-items:center;justify-content:center;gap:16px;font-size:28px;font-weight:700;margin:14px 0 6px;min-height:56px;width:100%}
+.row svg{width:44px;height:44px}
+.dim h3{font-size:26px;margin:14px 6px 10px}
+.dim div{display:flex;align-items:center;gap:14px}
+.dim output{width:4.2em;font-size:28px;font-weight:700}
+#bright{flex:1;height:44px;-webkit-appearance:none;appearance:none;background:transparent}
+#bright::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:linear-gradient(90deg,#4a1f2d,var(--pink))}
+#bright::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;margin-top:-14px;border-radius:50%;background:#fff;border:3px solid #ccc}
+#bright::-moz-range-track{height:16px;border-radius:8px;background:linear-gradient(90deg,#4a1f2d,var(--pink))}
+#bright::-moz-range-thumb{width:40px;height:40px;border-radius:50%;background:#fff;border:3px solid #ccc}
+</style>
+<button class="row" id="openTimer"><svg viewBox="0 0 48 48" fill="none" stroke="#ccc" stroke-width="3"><circle cx="24" cy="27" r="17"/><path d="M24 27V15M19 4h10"/></svg>Minuterie</button>
+<div class="dim"><h3>Variateur d'intensité</h3><div><output id="brightVal">100 %</output><input type="range" id="bright" min="1" max="10" step="1" value="10" aria-label="Intensité"></div></div>
+</section>
+
+<style>
+.card{background:rgba(10,8,9,.8);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;margin:-16px -18px 14px;border-radius:14px 14px 0 0;overflow:hidden}
+.tabs span{padding:16px;text-align:center;font-size:24px;background:#3b3236;color:#8e8589}.tabs span:first-child{background:#53474d;color:var(--green)}
+.dev{display:flex;align-items:center;gap:18px;padding:14px 0;border-bottom:2px solid #eee}
+.dot{width:52px;height:52px;border-radius:50%;background:#444;display:grid;place-items:center;font-size:28px;flex:none}
+.dev.ok .dot{background:var(--green)}
+.dev input{flex:1;background:transparent;border:0;color:#fff;font:700 28px Roboto,sans-serif;width:100%}
+.big{width:100%;min-height:56px;border-radius:14px;background:var(--green);color:#06140c;font-weight:700;font-size:19px;margin-top:16px}
+.ghost{background:#3b3236;color:#fff}
+#log{font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;max-height:160px;overflow:auto;color:var(--mute);margin:8px 0 0}
+details summary{cursor:pointer;color:var(--mute);min-height:32px}
+details input{width:100%;min-height:48px;border-radius:10px;border:2px solid #555;background:#1d1719;color:#fff;font:16px ui-monospace,monospace;padding:0 10px;margin-top:8px}
+</style>
+<section class="view" id="v-gestion" hidden>
+<div class="card">
+<div class="tabs"><span>Lumières</span><span>Groupes</span></div>
+<p id="scanState" style="margin:0 0 4px;color:var(--mute)">Aucune guirlande connectée.</p>
+<div class="dev" id="devRow"><span class="dot" id="devDot">✓</span><input id="devName" value="Sapin" aria-label="Nom de la guirlande" maxlength="24"></div>
+<button class="big" id="connect">Rechercher la guirlande</button>
+<button class="big ghost" id="disconnect" hidden>Déconnecter</button>
+</div>
+<details class="card">
+<summary>Mode avancé (journal et commande manuelle)</summary>
+<input id="custom" placeholder="PT1011000010000" autocapitalize="characters" autocomplete="off" aria-label="Commande manuelle">
+<button class="big ghost" id="sendCustom">Envoyer</button>
+<pre id="log"></pre>
+</details>
+</section>
+
+<section class="view" id="v-aide" hidden>
+<div class="card">
+<h2 style="margin-top:0">Utilisation</h2>
+<p>1. Branche la guirlande. Un seul téléphone peut s'y connecter à la fois : ferme l'autre app ou coupe le Bluetooth de l'autre iPhone.</p>
+<p>2. Touche <b>Gestion</b> en bas, puis <b>Rechercher la guirlande</b> et choisis « iSparkle ».</p>
+<p>3. Dans <b>Fonctions</b>, active Blanc et/ou Multicolore, puis touche un effet sur la roue.</p>
+<p>Les combinaisons alternent automatiquement blanc et multicolore. La minuterie allume et éteint la guirlande chaque jour aux heures choisies, même sans téléphone.</p>
+</div>
+</section>
+</main>
+
+<style>
+.timer{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:grid;place-items:end center}
+.timer[hidden]{display:none}
+.timer form{width:100%;max-width:520px;background:#1f191c;border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+.timer h2{margin:0 0 14px}
+.timer label{display:flex;justify-content:space-between;align-items:center;font-size:20px;margin:10px 0}
+.timer input{font:20px Roboto,sans-serif;background:#2c2427;color:#fff;border:2px solid #555;border-radius:10px;min-height:48px;padding:0 10px}
+</style>
+<div class="timer" id="timer" hidden>
+<form id="timerForm">
+<h2>Minuterie quotidienne</h2>
+<label>Allumage <input type="time" id="tOn" value="17:00"></label>
+<label>Extinction <input type="time" id="tOff" value="23:00"></label>
+<button class="big" type="submit">Activer</button>
+<button class="big ghost" type="button" id="tClear">Supprimer la minuterie</button>
+<button class="big ghost" type="button" id="tClose">Fermer</button>
+</form>
+</div>
+
+<style>
+.gbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#000;display:flex;align-items:center;gap:18px;padding:0 24px env(safe-area-inset-bottom);height:calc(78px + env(safe-area-inset-bottom));width:100%;text-align:left}
+.gbar b{color:var(--green);font-size:26px}
+.gbar span{color:var(--green);font-size:20px;flex:1}
+.gbar i{width:22px;height:22px;border-left:3px solid var(--green);border-top:3px solid var(--green);transform:rotate(45deg);margin-top:12px}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(30,24,27,.95);border:1px solid #555;padding:10px 16px;border-radius:12px;font-size:15px;max-width:90%;text-align:center;z-index:15;transition:opacity .3s}
+.toast:empty{opacity:0}
+</style>
+<div class="toast" id="toast" role="status"></div>
+<button class="gbar" id="gbar" data-go="gestion"><b>Gestion</b><span id="gcount">0 lumière connectée</span><i></i></button>
+
+<script>
+{
+const NUS='6e400001-b5a3-f393-e0a9-e50e24dcca9e',RX='6e400002-b5a3-f393-e0a9-e50e24dcca9e',TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+const $=i=>document.getElementById(i);
+const pad=(n,w)=>String(n).padStart(w,'0');
+
+/* Bulles de fond */
+const cols=['#c2304a','#2f8f4e','#d79a2a','#7a2a8f','#3b5bc2','#b8325f','#555'];
+$('bokeh').innerHTML=Array.from({length:16},(_,i)=>{const s=90+((i*53)%140);return `<i style="width:${s}px;height:${s}px;left:${(i*37)%100}%;top:${(i*61)%100}%;background:${cols[i%cols.length]};margin:-${s/2}px"></i>`}).join('');
+
+/* État mémorisé */
+let st={power:false,white:false,multi:true,fx:0,bright:10,name:'Sapin'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('sapin')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('sapin',JSON.stringify(st))}catch(e){}};
+
+/* Navigation */
+const titles={home:'<span class="neon">Sapin</span>',fx:'Fonctions',gestion:'Gestion',aide:'Aide'};
+let view='home';
+const go=v=>{view=v;['home','fx','gestion','aide'].forEach(x=>$('v-'+x).hidden=x!==v);$('title').innerHTML=titles[v];$('back').style.visibility=v==='home'?'hidden':'visible';$('menu').hidden=true;$('gbar').hidden=v==='gestion';scrollTo(0,0)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+$('back').onclick=()=>go('home');
+$('burger').onclick=()=>$('menu').hidden=false;
+$('shade').onclick=()=>$('menu').hidden=true;
+
+/* Roue des effets */
+const FX=['Fixe','Stroboscopique combinée','Clignotant','Strobing','Slo Go','Combinaison','Combinaison Slo Glo','Combinaison Clignotant'];
+const R=190,r=92,N=FX.length,A=360/N;
+const pt=(rad,deg)=>{const a=(deg-90)*Math.PI/180;return[(rad*Math.cos(a)).toFixed(1),(rad*Math.sin(a)).toFixed(1)]};
+const wrap=t=>{if(t.length<13)return[t];const w=t.split(' ');return[w[0],w.slice(1).join(' ')]};
+$('wheel').innerHTML=FX.map((n,i)=>{
+  const a0=i*A-A/2,a1=i*A+A/2,[x0,y0]=pt(R,a0),[x1,y1]=pt(R,a1),[x2,y2]=pt(r,a1),[x3,y3]=pt(r,a0);
+  const [tx,ty]=pt((R+r)/2,i*A),lines=wrap(n);
+  return `<path data-i="${i}" d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z"/>`+
+  `<text id="lb${i}" text-anchor="middle" transform="translate(${tx} ${ty}) rotate(${i*A})">${lines.map((l,k)=>`<tspan x="0" dy="${k?13:(lines.length>1?-3:4)}" ${lines.length===1?'style="font-size:15px"':''}>${l}</tspan>`).join('')}</text>`;
+}).join('');
+$('wheel').addEventListener('click',e=>{const i=e.target.dataset?.i;if(i==null)return;st.fx=+i;save();render();if(st.power)apply();else{st.power=true;render();apply()}});
+
+const render=()=>{
+  $('wheel').style.transform=`rotate(${-st.fx*A}deg)`;
+  FX.forEach((_,i)=>$('lb'+i).classList.toggle('sel',i===st.fx));
+  [['tPower','power'],['tWhite','white'],['tMulti','multi']].forEach(([id,k])=>{$(id).classList.toggle('on',st[k]);$(id).setAttribute('aria-pressed',st[k])});
+  $('bright').value=st.bright;$('brightVal').textContent=st.bright*10+' %';
+  $('devName').value=st.name;
+};
+
+/* Construction des réglages (protocole iSparkle) */
+const B=v=>pad(Math.max(1,Math.min(10,v)),2);
+const solid=c=>c+'1'+B(st.bright)+'000'+B(st.bright)+'000';
+const hold=(c,t)=>c+'1'+B(st.bright)+t+B(st.bright)+t;
+const blink=(c,t)=>c+'1'+B(st.bright)+t+'00'+t;
+const ramp=c=>{const s=[.15,.35,.55,.8,1,.8,.55,.35].map(f=>B(Math.round(st.bright*f)));const out=[];for(let i=0;i<s.length;i+=2)out.push(c+'1'+s[i]+'003'+s[i+1]+'003');return out};
+const W='11',M='10';
+const chosen=()=>{const c=[];if(st.white)c.push(W);if(st.multi)c.push(M);return c.length?c:[M]};
+const entries=()=>{
+  const c=chosen(),both=[W,M];
+  switch(st.fx){
+    case 0:return c.length>1?c.map(x=>hold(x,'030')):[solid(c[0])];
+    case 1:return both.flatMap(x=>[blink(x,'001'),blink(x,'001')]);
+    case 2:return c.map(x=>blink(x,'005'));
+    case 3:return c.map(x=>blink(x,'001'));
+    case 4:return c.flatMap(ramp);
+    case 5:return both.map(x=>hold(x,'030'));
+    case 6:return both.flatMap(ramp);
+    case 7:return both.map(x=>blink(x,'005'));
+  }
+};
+
+/* Bluetooth */
+let rxC=null,dev=null,count=0,busy=false,pending=null,waiter=null;
+const log=t=>{const l=$('log');l.textContent=(t+'\n'+l.textContent).slice(0,4000)};
+let tt;const toast=t=>{$('toast').textContent=t;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3500)};
+const hub=t=>$('hub').textContent=t;
+
+const sendRaw=cmd=>new Promise(async res=>{
+  const full=pad(count%100,2)+cmd;count++;log('→ '+full);
+  const to=setTimeout(()=>{waiter=null;log('  (pas de réponse)');res('?')},1500);
+  waiter=r=>{clearTimeout(to);waiter=null;res(r)};
+  try{await rxC.writeValue(new TextEncoder().encode(full))}catch(e){clearTimeout(to);waiter=null;log('  erreur : '+e.message);res('ERR')}
+});
+const run=async cmds=>{
+  if(!rxC){toast('Connecte d\'abord la guirlande (Gestion).');return}
+  if(busy){pending=cmds;return}
+  busy=true;hub('Envoi…');let bad=0;
+  for(const c of cmds){const r=await sendRaw(c);if(!/AK/.test(r))bad++}
+  busy=false;
+  if(pending){const p=pending;pending=null;return run(p)}
+  hub(st.power?FX[st.fx]:'Éteinte');
+  if(bad)toast('Le boîtier a refusé '+bad+' commande(s).');
+};
+const apply=()=>run(['PW0','PW1',...entries().map(e=>'PT'+e),'PT0000000000000']);
+const off=()=>run(['PW0']);
+
+const setConnected=on=>{
+  $('devRow').classList.toggle('ok',on);$('connect').hidden=on;$('disconnect').hidden=!on;
+  $('gcount').textContent=on?'1 lumière connectée':'0 lumière connectée';
+  $('scanState').textContent=on?'Guirlande connectée.':'Aucune guirlande connectée.';
+  hub(on?(st.power?FX[st.fx]:'Prête'):'Non connectée');
+};
+const connect=async()=>{
+  if(!navigator.bluetooth){$('nobt').hidden=false;toast('Ouvre cette page dans Bluefy.');return}
+  try{
+    $('scanState').textContent='Recherche de lumières en cours…';
+    dev=await navigator.bluetooth.requestDevice({filters:[{services:[NUS]},{namePrefix:'iSparkle'}],optionalServices:[NUS]});
+    dev.addEventListener('gattserverdisconnected',()=>{rxC=null;setConnected(false)});
+    const s=await (await dev.gatt.connect()).getPrimaryService(NUS);
+    const tx=await s.getCharacteristic(TX);
+    await tx.startNotifications();
+    tx.addEventListener('characteristicvaluechanged',e=>{const v=new TextDecoder().decode(e.target.value);log('← '+v);waiter&&waiter(v)});
+    rxC=await s.getCharacteristic(RX);count=0;setConnected(true);toast('Guirlande connectée');
+    if(view==='gestion')go('fx');
+  }catch(e){setConnected(false);$('scanState').textContent='Connexion impossible : '+e.message}
+};
+
+/* Contrôles */
+$('connect').onclick=connect;
+$('disconnect').onclick=()=>{try{dev?.gatt?.disconnect()}catch(e){}};
+$('tPower').onclick=()=>{st.power=!st.power;save();render();st.power?apply():off()};
+$('tWhite').onclick=()=>{st.white=!st.white;save();render();if(st.power)apply()};
+$('tMulti').onclick=()=>{st.multi=!st.multi;save();render();if(st.power)apply()};
+$('quickOff').onclick=()=>{st.power=false;save();render();off()};
+$('bright').oninput=e=>$('brightVal').textContent=e.target.value*10+' %';
+$('bright').onchange=e=>{st.bright=+e.target.value;save();if(st.power)apply()};
+$('devName').onchange=e=>{st.name=e.target.value.trim()||'Sapin';save()};
+$('sendCustom').onclick=()=>{const v=$('custom').value.replace(/\s+/g,'').toUpperCase().replace(/^\d\d/,'');if(v)run([v])};
+
+/* Minuterie */
+$('openTimer').onclick=()=>$('timer').hidden=false;
+$('tClose').onclick=()=>$('timer').hidden=true;
+$('timerForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const d=new Date(),on=$('tOn').value.replace(':',''),of=$('tOff').value.replace(':','');
+  if(on.length!==4||of.length!==4)return;
+  const now='1'+d.getFullYear()+pad(d.getMonth()+1,2)+pad(d.getDate(),2)+pad(d.getHours(),2)+pad(d.getMinutes(),2)+pad(d.getSeconds(),2);
+  run(['TM'+now,'SP1'+on+of]);$('timer').hidden=true;toast('Minuterie : '+$('tOn').value+' → '+$('tOff').value);
+});
+$('tClear').onclick=()=>{run(['SP200000000','SP400000000']);$('timer').hidden=true;toast('Minuterie supprimée')};
+
+if(!navigator.bluetooth)$('nobt').hidden=false;
+render();go('home');
+}
+</script>
+</body>
+</html>
