@@ -386,6 +386,18 @@ const autoConnect=async()=>{
   }catch(e){return false}
 };
 
+/* Arrière-plan : on libère la guirlande, et on se reconnecte au retour */
+let pausedDev=null;
+const release=()=>{if(dev&&rxC){pausedDev=dev;manualOff=true;try{dev.gatt.disconnect()}catch(e){}}};
+const resume=async()=>{
+  if(!pausedDev||rxC)return;const d=pausedDev;pausedDev=null;
+  toast('Reconnexion…');
+  try{await linkTo(d)}catch(e){toast('Touche « Gestion » pour reconnecter.')}
+};
+document.addEventListener('visibilitychange',()=>document.hidden?release():resume());
+addEventListener('pagehide',release);
+addEventListener('pageshow',e=>{if(e.persisted)resume()});
+
 /* Plein écran (si le navigateur l'accepte) */
 const fullscreen=()=>{const el=document.documentElement;try{(el.requestFullscreen||el.webkitRequestFullscreen)?.call(el)?.catch?.(()=>{})}catch(e){}};
 
