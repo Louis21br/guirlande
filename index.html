@@ -170,7 +170,7 @@ details input{width:100%;min-height:48px;border-radius:10px;border:2px solid #55
 <h2 style="margin-top:0">Utilisation</h2>
 <p>1. Branche la guirlande. Un seul téléphone peut s'y connecter à la fois : ferme l'autre app ou coupe le Bluetooth de l'autre iPhone.</p>
 <p>2. Touche <b>Gestion</b> en bas, puis <b>Rechercher la guirlande</b> et choisis « iSparkle ».</p>
-<p>3. Dans <b>Fonctions</b>, active Blanc et/ou Multicolore, puis touche un effet sur la roue.</p>
+<p>3. Dans <b>Fonctions</b>, choisis Blanc ou Multicolore, puis touche un effet sur la roue.</p>
 <p>Les combinaisons alternent automatiquement blanc et multicolore. La minuterie allume et éteint la guirlande chaque jour aux heures choisies, même sans téléphone.</p>
 </div>
 </section>
@@ -219,6 +219,7 @@ $('bokeh').innerHTML=Array.from({length:16},(_,i)=>{const s=90+((i*53)%140);retu
 /* État mémorisé */
 let st={power:false,white:false,multi:true,fx:0,bright:10,name:'Sapin'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('sapin')||'{}'))}catch(e){}
+if(st.white===st.multi){st.white=false;st.multi=true}
 const save=()=>{try{localStorage.setItem('sapin',JSON.stringify(st))}catch(e){}};
 
 /* Navigation */
@@ -323,8 +324,9 @@ const connect=async()=>{
 $('connect').onclick=connect;
 $('disconnect').onclick=()=>{try{dev?.gatt?.disconnect()}catch(e){}};
 $('tPower').onclick=()=>{st.power=!st.power;save();render();st.power?apply():off()};
-$('tWhite').onclick=()=>{st.white=!st.white;save();render();if(st.power)apply()};
-$('tMulti').onclick=()=>{st.multi=!st.multi;save();render();if(st.power)apply()};
+const pick=w=>{if(st.white===w&&st.multi===!w)return;st.white=w;st.multi=!w;save();render();if(st.power)apply()};
+$('tWhite').onclick=()=>pick(true);
+$('tMulti').onclick=()=>pick(false);
 $('quickOff').onclick=()=>{st.power=false;save();render();off()};
 $('bright').oninput=e=>$('brightVal').textContent=e.target.value*10+' %';
 $('bright').onchange=e=>{st.bright=+e.target.value;save();if(st.power)apply()};
